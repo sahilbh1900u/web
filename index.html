@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halftone Studio — A digital design & engineering studio</title>
+<meta name="description" content="Halftone is a small studio building experimental web experiences, brand systems, and installations. See selected work and start a project.">
+<meta property="og:title" content="Halftone Studio">
+<meta property="og:description" content="A digital design & engineering studio building experimental web experiences, brand systems, and installations.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+  <nav class="main-nav" aria-label="Primary">
+    <a href="/" aria-current="page">Home</a>
+    <a href="/work.html">Work</a>
+    <a href="/#about">Studio</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <div data-auth-slot style="display:flex; gap:10px; align-items:center;"></div>
+    <button class="menu-toggle" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mobile-nav" aria-hidden="true">
+  <button class="close-btn" aria-label="Close menu">✕</button>
+  <div class="mobile-nav-links">
+    <a href="/">Home</a>
+    <a href="/work.html">Work</a>
+    <a href="/#about">Studio</a>
+    <a href="/#contact">Contact</a>
+  </div>
+</div>
+
+<section class="hero">
+  <canvas class="halftone-field" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="eyebrow">Design &amp; engineering studio — est. 2021</p>
+    <h1>We build the internet's <em>weird&nbsp;corners.</em></h1>
+    <p class="hero-sub">Halftone is a small studio of designers and engineers making experimental
+      web experiences, brand systems, and physical installations for clients who want something
+      that couldn't have come from anyone else.</p>
+    <div class="hero-actions">
+      <a href="/work.html" class="btn btn-primary">See the work</a>
+      <a href="/#contact" class="btn btn-outline">Start a project</a>
+    </div>
+    <div class="hero-meta">
+      <div><strong>34</strong>projects shipped</div>
+      <div><strong>12</strong>studio members</div>
+      <div><strong>6</strong>award-listed builds</div>
+      <div><strong>2021</strong>founded, still independent</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="work">
+  <div class="section-head reveal">
+    <div>
+      <p class="eyebrow">Selected work</p>
+      <h2>A few things we're proud of.</h2>
+    </div>
+    <a href="/work.html" class="btn btn-outline">View full archive</a>
+  </div>
+  <div id="featured-grid" class="work-grid reveal" aria-live="polite"></div>
+</section>
+
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-head reveal" style="margin-bottom:36px;">
+      <div>
+        <p class="eyebrow">Studio</p>
+        <h2>Twelve people. One grid unit.<br>No two projects the same.</h2>
+      </div>
+    </div>
+    <div class="reveal" style="display:grid; grid-template-columns: 1.1fr 0.9fr; gap:48px; align-items:start;" id="about-grid">
+      <p style="font-size:19px; color:var(--ink-dim); max-width:56ch; line-height:1.6;">
+        We're a hybrid studio — half design practice, half engineering shop — which means every
+        project gets built by the same people who designed it. That keeps the weird ideas alive
+        past the first round of feedback. We work in short, high-context engagements: a case
+        study every six to ten weeks, not a roadmap that stretches into next year.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:22px; font-family:var(--font-mono); font-size:13px; color:var(--ink-dim);">
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:14px;"><span>Discovery &amp; concept</span><span>1–2 wks</span></div>
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:14px;"><span>Design system</span><span>2–3 wks</span></div>
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:14px;"><span>Build &amp; QA</span><span>3–5 wks</span></div>
+        <div style="display:flex; justify-content:space-between; padding-bottom:14px;"><span>Launch support</span><span>ongoing</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact" style="border-bottom:none;">
+  <div class="container" style="display:grid; grid-template-columns: 0.8fr 1.2fr; gap:64px;" id="contact-grid">
+    <div class="reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2 class="mt-16">Tell us what you're building.</h2>
+      <p class="mt-24" style="color:var(--ink-dim); max-width:36ch;">
+        We take on a small number of projects at a time. The more specific you are about the
+        problem, the faster we can tell you whether we're a fit.
+      </p>
+    </div>
+    <form class="form reveal" id="contact-form" novalidate>
+      <div class="field" id="field-name">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" autocomplete="name" required>
+        <span class="field-error"></span>
+      </div>
+      <div class="field" id="field-email">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+        <span class="field-error"></span>
+      </div>
+      <div class="field" id="field-budget">
+        <label for="budget">Approximate budget (optional)</label>
+        <select id="budget" name="budget">
+          <option value="">Prefer not to say</option>
+          <option>Under $10k</option>
+          <option>$10k – $50k</option>
+          <option>$50k – $150k</option>
+          <option>$150k+</option>
+        </select>
+      </div>
+      <div class="field" id="field-message">
+        <label for="message">What are you building?</label>
+        <textarea id="message" name="message" required></textarea>
+        <span class="field-error"></span>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" id="contact-submit">
+          <span class="btn-label">Send message</span>
+        </button>
+        <p class="form-status mt-16" id="contact-status" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div>
+      <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+      <p style="color:var(--ink-faint); font-size:13px; margin-top:16px; max-width:26ch;">A digital design &amp; engineering studio.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <a href="/work.html">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="/login.html">Sign in</a>
+        <a href="/register.html">Create account</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Halftone Studio. All rights reserved.</span>
+    <span>Amritsar · Remote-first</span>
+  </div>
+</footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/main.js"></script>
+<script>
+async function loadFeatured() {
+  const grid = document.getElementById("featured-grid");
+  grid.innerHTML = skeletonMarkup(3);
+  try {
+    const { projects } = await api.listProjects({ per_page: 6 });
+    const featured = projects.filter(p => p.featured).slice(0, 3);
+    const show = featured.length ? featured : projects.slice(0, 3);
+    if (!show.length) {
+      grid.outerHTML = `<div class="state-block"><h3>No work published yet</h3><p>Check back soon — the archive is being updated.</p></div>`;
+      return;
+    }
+    grid.innerHTML = show.map(cardMarkup).join("");
+    show.forEach(p => {
+      const canvas = grid.querySelector(`[data-slug="${cssEscape(p.slug)}"] canvas`);
+      if (canvas) drawProjectArt(canvas, p);
+    });
+  } catch (e) {
+    grid.outerHTML = `<div class="state-block"><h3>Couldn't load the work archive</h3><p>${e.message || "Something went wrong."}</p><button class="btn btn-outline mt-24" onclick="location.reload()">Try again</button></div>`;
+  }
+}
+
+function cssEscape(s) { return s.replace(/[^a-zA-Z0-9_-]/g, "_"); }
+
+function skeletonMarkup(n) {
+  return Array.from({ length: n }).map(() => `
+    <div class="project-card skeleton-card">
+      <div class="card-art skeleton-block"></div>
+      <div class="skeleton-block skeleton-line title"></div>
+      <div class="skeleton-block skeleton-line w-90"></div>
+      <div class="skeleton-block skeleton-line w-60" style="margin-bottom:22px;"></div>
+    </div>`).join("");
+}
+
+function cardMarkup(p) {
+  return `
+    <a href="/project.html?slug=${encodeURIComponent(p.slug)}" class="project-card" data-slug="${cssEscape(p.slug)}">
+      <div class="card-art"><canvas></canvas></div>
+      <div class="card-body">
+        <div class="card-cat"><span>${p.category}</span><span>${p.year}</span></div>
+        <h3 class="card-title">${escapeHtml(p.title)}</h3>
+        <p class="card-summary">${escapeHtml(p.summary)}</p>
+        <div class="card-tags">${p.tags.slice(0, 3).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+      </div>
+    </a>`;
+}
+function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+loadFeatured();
+
+// Contact form
+const form = document.getElementById("contact-form");
+const submitBtn = document.getElementById("contact-submit");
+const statusEl = document.getElementById("contact-status");
+
+function setFieldError(fieldId, msg) {
+  const field = document.getElementById(fieldId);
+  field.classList.toggle("has-error", !!msg);
+  field.querySelector(".field-error").textContent = msg || "";
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  ["field-name", "field-email", "field-message"].forEach(id => setFieldError(id, ""));
+  statusEl.textContent = "";
+  statusEl.className = "form-status";
+
+  const payload = {
+    name: form.name.value.trim(),
+    email: form.email.value.trim(),
+    budget: form.budget.value,
+    message: form.message.value.trim(),
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.querySelector(".btn-label").innerHTML = `<span class="spinner"></span>`;
+
+  try {
+    const res = await api.submitContact(payload);
+    statusEl.textContent = res.message;
+    statusEl.className = "form-status success";
+    form.reset();
+    toast("Message sent.", "success");
+  } catch (err) {
+    if (err.fields) {
+      if (err.fields.name) setFieldError("field-name", err.fields.name);
+      if (err.fields.email) setFieldError("field-email", err.fields.email);
+      if (err.fields.message) setFieldError("field-message", err.fields.message);
+    }
+    statusEl.textContent = err.message;
+    statusEl.className = "form-status error";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.querySelector(".btn-label").textContent = "Send message";
+  }
+});
+</script>
+
+<style>
+@media (max-width: 860px) {
+  #about-grid { grid-template-columns: 1fr !important; }
+  #contact-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+</body>
+</html>

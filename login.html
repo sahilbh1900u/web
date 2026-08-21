@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Halftone Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-shell">
+  <div class="auth-card">
+    <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+    <p class="eyebrow mt-40">Welcome back</p>
+    <h1>Sign in</h1>
+    <p class="lead">Access your project inquiries and, if you're on the studio team, the dashboard.</p>
+
+    <form class="form" id="login-form" novalidate>
+      <div class="field" id="field-email">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+        <span class="field-error"></span>
+      </div>
+      <div class="field" id="field-password">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <span class="field-error"></span>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%; justify-content:center;">
+          <span class="btn-label">Sign in</span>
+        </button>
+        <p class="form-status mt-16" id="status" role="status"></p>
+      </div>
+    </form>
+
+    <p class="auth-switch">Don't have an account? <a href="/register.html">Create one</a></p>
+    <p class="auth-switch" style="color:var(--ink-faint); font-size:12.5px;">Demo admin: admin@halftone.studio / StudioAdmin2026</p>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+function setFieldError(fieldId, msg) {
+  const field = document.getElementById(fieldId);
+  field.classList.toggle("has-error", !!msg);
+  field.querySelector(".field-error").textContent = msg || "";
+}
+
+const form = document.getElementById("login-form");
+const submitBtn = document.getElementById("submit-btn");
+const status = document.getElementById("status");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setFieldError("field-email", "");
+  setFieldError("field-password", "");
+  status.textContent = ""; status.className = "form-status";
+
+  submitBtn.disabled = true;
+  submitBtn.querySelector(".btn-label").innerHTML = `<span class="spinner"></span>`;
+
+  try {
+    const { user } = await api.login({ email: form.email.value.trim(), password: form.password.value });
+    status.textContent = `Signed in as ${user.name}. Redirecting…`;
+    status.className = "form-status success";
+    setTimeout(() => {
+      window.location.href = user.role === "admin" ? "/admin/dashboard.html" : "/";
+    }, 500);
+  } catch (err) {
+    status.textContent = err.message;
+    status.className = "form-status error";
+    submitBtn.disabled = false;
+    submitBtn.querySelector(".btn-label").textContent = "Sign in";
+  }
+});
+</script>
+</body>
+</html>

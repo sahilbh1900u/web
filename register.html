@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create account — Halftone Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-shell">
+  <div class="auth-card">
+    <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+    <p class="eyebrow mt-40">Get started</p>
+    <h1>Create an account</h1>
+    <p class="lead">Set up an account to track your project inquiries with us.</p>
+
+    <form class="form" id="register-form" novalidate>
+      <div class="field" id="field-name">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" autocomplete="name" required>
+        <span class="field-error"></span>
+      </div>
+      <div class="field" id="field-email">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+        <span class="field-error"></span>
+      </div>
+      <div class="field" id="field-password">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required>
+        <span class="field-error"></span>
+        <span style="font-size:12.5px; color:var(--ink-faint);">At least 8 characters, with a letter and a number.</span>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%; justify-content:center;">
+          <span class="btn-label">Create account</span>
+        </button>
+        <p class="form-status mt-16" id="status" role="status"></p>
+      </div>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="/login.html">Sign in</a></p>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+function setFieldError(fieldId, msg) {
+  const field = document.getElementById(fieldId);
+  field.classList.toggle("has-error", !!msg);
+  field.querySelector(".field-error").textContent = msg || "";
+}
+
+const form = document.getElementById("register-form");
+const submitBtn = document.getElementById("submit-btn");
+const status = document.getElementById("status");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  ["field-name", "field-email", "field-password"].forEach(id => setFieldError(id, ""));
+  status.textContent = ""; status.className = "form-status";
+
+  submitBtn.disabled = true;
+  submitBtn.querySelector(".btn-label").innerHTML = `<span class="spinner"></span>`;
+
+  try {
+    const { user } = await api.register({
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      password: form.password.value,
+    });
+    status.textContent = `Welcome, ${user.name}. Redirecting…`;
+    status.className = "form-status success";
+    setTimeout(() => { window.location.href = "/"; }, 500);
+  } catch (err) {
+    if (/name/i.test(err.message)) setFieldError("field-name", err.message);
+    else if (/email/i.test(err.message)) setFieldError("field-email", err.message);
+    else if (/password/i.test(err.message)) setFieldError("field-password", err.message);
+    status.textContent = err.message;
+    status.className = "form-status error";
+    submitBtn.disabled = false;
+    submitBtn.querySelector(".btn-label").textContent = "Create account";
+  }
+});
+</script>
+</body>
+</html>

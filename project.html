@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Case study — Halftone Studio</title>
+<meta name="description" id="page-desc" content="A Halftone Studio case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+  <nav class="main-nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="/work.html" aria-current="page">Work</a>
+    <a href="/#about">Studio</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <div data-auth-slot style="display:flex; gap:10px; align-items:center;"></div>
+    <button class="menu-toggle" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mobile-nav" aria-hidden="true">
+  <button class="close-btn" aria-label="Close menu">✕</button>
+  <div class="mobile-nav-links">
+    <a href="/">Home</a>
+    <a href="/work.html">Work</a>
+    <a href="/#about">Studio</a>
+    <a href="/#contact">Contact</a>
+  </div>
+</div>
+
+<main id="content">
+  <div class="state-block"><span class="spinner"></span><p class="mt-16">Loading case study…</p></div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div>
+      <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+      <p style="color:var(--ink-faint); font-size:13px; margin-top:16px; max-width:26ch;">A digital design &amp; engineering studio.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <a href="/work.html">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="/login.html">Sign in</a>
+        <a href="/register.html">Create account</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Halftone Studio. All rights reserved.</span>
+    <span>Amritsar · Remote-first</span>
+  </div>
+</footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/main.js"></script>
+<script>
+function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+async function loadProject() {
+  const slug = new URLSearchParams(location.search).get("slug");
+  const content = document.getElementById("content");
+
+  if (!slug) {
+    content.innerHTML = `<div class="state-block"><h3>No project specified</h3><p>Head back to the archive to pick one.</p><a href="/work.html" class="btn btn-outline mt-24">Back to work</a></div>`;
+    return;
+  }
+
+  try {
+    const { project } = await api.getProject(slug);
+    document.getElementById("page-title").textContent = `${project.title} — Halftone Studio`;
+    document.getElementById("page-desc").setAttribute("content", project.summary);
+
+    content.innerHTML = `
+      <section class="hero" style="padding-bottom:70px;">
+        <canvas class="halftone-field" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <p class="eyebrow">${escapeHtml(project.category)} · ${project.year}</p>
+          <h1 style="max-width:none; font-size:clamp(38px,6vw,80px);">${escapeHtml(project.title)}</h1>
+          <p class="hero-sub">${escapeHtml(project.summary)}</p>
+          <div class="hero-meta" style="margin-top:56px;">
+            <div><strong>${escapeHtml(project.client)}</strong>Client</div>
+            <div><strong>${project.year}</strong>Year</div>
+            <div><strong>${escapeHtml(project.category)}</strong>Discipline</div>
+          </div>
+        </div>
+      </section>
+      <section class="section" style="border-bottom:none;">
+        <div class="container" style="display:grid; grid-template-columns: 1fr 1fr; gap:56px;">
+          <div class="reveal in-view"><canvas id="detail-canvas" style="width:100%; aspect-ratio:4/3; border:1px solid var(--line);"></canvas></div>
+          <div class="reveal in-view">
+            <p class="eyebrow">The brief</p>
+            <p style="font-size:19px; line-height:1.65; color:var(--ink-dim); margin-top:18px;">${escapeHtml(project.description)}</p>
+            <div class="card-tags mt-40">${project.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+            <a href="/#contact" class="btn btn-primary mt-40">Start something like this</a>
+          </div>
+        </div>
+      </section>
+    `;
+    const canvas = document.getElementById("detail-canvas");
+    drawProjectArt(canvas, project);
+    initHalftoneFields();
+
+    loadMore(project);
+  } catch (e) {
+    const status = e.status === 404 ? 404 : 500;
+    content.innerHTML = `<div class="state-block">
+      <h3>${status === 404 ? "That project doesn't exist" : "Couldn't load this case study"}</h3>
+      <p>${escapeHtml(e.message)}</p>
+      <a href="/work.html" class="btn btn-outline mt-24">Back to the archive</a>
+    </div>`;
+  }
+}
+
+function cssEscape(s) { return s.replace(/[^a-zA-Z0-9_-]/g, "_"); }
+function cardMarkup(p) {
+  return `
+    <a href="/project.html?slug=${encodeURIComponent(p.slug)}" class="project-card" data-slug="${cssEscape(p.slug)}">
+      <div class="card-art"><canvas></canvas></div>
+      <div class="card-body">
+        <div class="card-cat"><span>${p.category}</span><span>${p.year}</span></div>
+        <h3 class="card-title">${escapeHtml(p.title)}</h3>
+        <p class="card-summary">${escapeHtml(p.summary)}</p>
+      </div>
+    </a>`;
+}
+
+async function loadMore(current) {
+  try {
+    const { projects } = await api.listProjects({ category: current.category, per_page: 4 });
+    const others = projects.filter(p => p.slug !== current.slug).slice(0, 3);
+    if (!others.length) return;
+    const section = document.createElement("section");
+    section.className = "section";
+    section.style.borderBottom = "none";
+    section.innerHTML = `
+      <div class="section-head"><div><p class="eyebrow">More ${escapeHtml(current.category)}</p><h2>Related work</h2></div></div>
+      <div class="work-grid" id="related-grid"></div>
+    `;
+    document.getElementById("content").appendChild(section);
+    const relatedGrid = document.getElementById("related-grid");
+    relatedGrid.style.gridTemplateColumns = `repeat(${Math.min(others.length, 3)}, 1fr)`;
+    relatedGrid.innerHTML = others.map(cardMarkup).join("");
+    others.forEach(p => {
+      const canvas = document.querySelector(`#related-grid [data-slug="${cssEscape(p.slug)}"] canvas`);
+      if (canvas) drawProjectArt(canvas, p);
+    });
+  } catch (_) {
+    // Related work is a nice-to-have; fail silently.
+  }
+}
+
+loadProject();
+</script>
+</body>
+</html>

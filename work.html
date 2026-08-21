@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work — Halftone Studio</title>
+<meta name="description" content="Browse Halftone Studio's full archive of web experiences, brand systems, motion, and installations. Search and filter by category.">
+<link rel="canonical" href="/work.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+  <nav class="main-nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="/work.html" aria-current="page">Work</a>
+    <a href="/#about">Studio</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <div data-auth-slot style="display:flex; gap:10px; align-items:center;"></div>
+    <button class="menu-toggle" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mobile-nav" aria-hidden="true">
+  <button class="close-btn" aria-label="Close menu">✕</button>
+  <div class="mobile-nav-links">
+    <a href="/">Home</a>
+    <a href="/work.html">Work</a>
+    <a href="/#about">Studio</a>
+    <a href="/#contact">Contact</a>
+  </div>
+</div>
+
+<section class="hero" style="padding-bottom:56px;">
+  <canvas class="halftone-field" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="eyebrow">Full archive</p>
+    <h1 style="font-size:clamp(40px, 6vw, 74px); max-width:none;">Everything we've shipped.</h1>
+  </div>
+</section>
+
+<section class="section" style="padding-top:56px; border-bottom:none;">
+  <div class="filter-bar">
+    <div class="filter-chips" id="category-chips" role="tablist" aria-label="Filter by category">
+      <button class="chip active" data-cat="">All</button>
+      <button class="chip" data-cat="Web Experience">Web Experience</button>
+      <button class="chip" data-cat="Motion">Motion</button>
+      <button class="chip" data-cat="Brand">Brand</button>
+      <button class="chip" data-cat="Installation">Installation</button>
+    </div>
+    <div class="search-field">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor"/><path d="M11 11L14.5 14.5" stroke="currentColor" stroke-linecap="round"/></svg>
+      <input type="search" id="search-input" placeholder="Search work…" aria-label="Search projects">
+    </div>
+  </div>
+
+  <div id="results-grid" class="work-grid" aria-live="polite"></div>
+  <div id="pagination" class="pagination"></div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div>
+      <a href="/" class="wordmark">HALFTONE<span class="dot">.</span></a>
+      <p style="color:var(--ink-faint); font-size:13px; margin-top:16px; max-width:26ch;">A digital design &amp; engineering studio.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <a href="/work.html">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="/login.html">Sign in</a>
+        <a href="/register.html">Create account</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Halftone Studio. All rights reserved.</span>
+    <span>Amritsar · Remote-first</span>
+  </div>
+</footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/main.js"></script>
+<script>
+const state = { search: "", category: "", page: 1 };
+let debounceTimer;
+
+function escapeHtml(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function cssEscape(s) { return s.replace(/[^a-zA-Z0-9_-]/g, "_"); }
+
+function cardMarkup(p) {
+  return `
+    <a href="/project.html?slug=${encodeURIComponent(p.slug)}" class="project-card" data-slug="${cssEscape(p.slug)}">
+      <div class="card-art"><canvas></canvas></div>
+      <div class="card-body">
+        <div class="card-cat"><span>${p.category}</span><span>${p.year}</span></div>
+        <h3 class="card-title">${escapeHtml(p.title)}</h3>
+        <p class="card-summary">${escapeHtml(p.summary)}</p>
+        <div class="card-tags">${p.tags.slice(0, 3).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+      </div>
+    </a>`;
+}
+
+function skeletonMarkup(n) {
+  return Array.from({ length: n }).map(() => `
+    <div class="project-card skeleton-card">
+      <div class="card-art skeleton-block"></div>
+      <div class="skeleton-block skeleton-line title"></div>
+      <div class="skeleton-block skeleton-line w-90"></div>
+      <div class="skeleton-block skeleton-line w-60" style="margin-bottom:22px;"></div>
+    </div>`).join("");
+}
+
+async function loadResults() {
+  const grid = document.getElementById("results-grid");
+  const pag = document.getElementById("pagination");
+  grid.innerHTML = skeletonMarkup(6);
+  pag.innerHTML = "";
+
+  try {
+    const data = await api.listProjects({
+      search: state.search, category: state.category, page: state.page, per_page: 9,
+    });
+
+    if (!data.projects.length) {
+      grid.outerHTML = `<div class="state-block" id="results-grid-empty">
+        <h3>No projects match that search</h3>
+        <p>Try a different keyword, or clear the category filter.</p>
+      </div>`;
+      return;
+    }
+    if (document.getElementById("results-grid-empty")) {
+      document.getElementById("results-grid-empty").outerHTML = `<div id="results-grid" class="work-grid"></div>`;
+    }
+    const gridEl = document.getElementById("results-grid");
+    gridEl.innerHTML = data.projects.map(cardMarkup).join("");
+    data.projects.forEach(p => {
+      const canvas = gridEl.querySelector(`[data-slug="${cssEscape(p.slug)}"] canvas`);
+      if (canvas) drawProjectArt(canvas, p);
+    });
+
+    renderPagination(data.page, data.total_pages);
+  } catch (e) {
+    grid.outerHTML = `<div class="state-block"><h3>Couldn't load the archive</h3><p>${escapeHtml(e.message)}</p><button class="btn btn-outline mt-24" id="retry-btn">Try again</button></div>`;
+    document.getElementById("retry-btn").addEventListener("click", loadResults);
+  }
+}
+
+function renderPagination(page, totalPages) {
+  const pag = document.getElementById("pagination");
+  if (totalPages <= 1) { pag.innerHTML = ""; return; }
+  let html = `<button ${page <= 1 ? "disabled" : ""} data-page="${page - 1}" aria-label="Previous page">‹</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<button class="${i === page ? "active" : ""}" data-page="${i}">${i}</button>`;
+  }
+  html += `<button ${page >= totalPages ? "disabled" : ""} data-page="${page + 1}" aria-label="Next page">›</button>`;
+  pag.innerHTML = html;
+  pag.querySelectorAll("button[data-page]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.page = parseInt(btn.dataset.page, 10);
+      loadResults();
+      window.scrollTo({ top: document.querySelector(".filter-bar").offsetTop - 100, behavior: "smooth" });
+    });
+  });
+}
+
+document.getElementById("category-chips").addEventListener("click", (e) => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  document.querySelectorAll("#category-chips .chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  state.category = btn.dataset.cat;
+  state.page = 1;
+  loadResults();
+});
+
+document.getElementById("search-input").addEventListener("input", (e) => {
+  clearTimeout(debounceTimer);
+  const value = e.target.value;
+  debounceTimer = setTimeout(() => {
+    state.search = value.trim();
+    state.page = 1;
+    loadResults();
+  }, 350);
+});
+
+// Support deep-linking via ?category=
+const params = new URLSearchParams(location.search);
+if (params.get("category")) {
+  state.category = params.get("category");
+  const btn = document.querySelector(`#category-chips [data-cat="${CSS.escape(state.category)}"]`);
+  if (btn) {
+    document.querySelectorAll("#category-chips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+  }
+}
+
+loadResults();
+</script>
+</body>
+</html>
